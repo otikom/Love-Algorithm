@@ -1,0 +1,293 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Love Algorithm - IEEE CIS Uninorte</title>
+    
+    <style>
+        /* =======================================
+           FUENTE & VARIABLES
+           ======================================= */
+        @font-face {
+            font-family: 'Formata-Bold';
+            src: url('https://static.wfonts.com/data/2016/07/09/formata/Formata-Bold.otf') format('opentype');
+            font-display: swap;
+        }
+
+        :root {
+            --ieee-blue: #00629B;
+            --ieee-dark: #001833; 
+            --cis-orange: #EA9414;
+            --white: #ffffff;
+            --glass-bg: rgba(255, 255, 255, 0.95);
+        }
+
+        /* =======================================
+           ESTILOS BASE
+           ======================================= */
+        body {
+            font-family: 'Segoe UI', sans-serif;
+            margin: 0;
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            background-color: var(--ieee-dark);
+            background: radial-gradient(circle at center, #004e7c 0%, var(--ieee-dark) 80%);
+            overflow-x: hidden;
+            position: relative;
+            padding: 20px;
+        }
+
+        /* Burbujas de fondo */
+        .bubble {
+            position: absolute;
+            border-radius: 50%;
+            background: var(--cis-orange);
+            opacity: 0.1;
+            animation: float 12s infinite ease-in-out;
+            z-index: 0;
+        }
+        .b1 { width: 350px; height: 350px; top: -100px; left: -50px; background: var(--ieee-blue); }
+        .b2 { width: 250px; height: 250px; bottom: 50px; right: -50px; animation-delay: 3s; }
+        .b3 { width: 120px; height: 120px; bottom: 10%; left: 10%; animation-delay: 5s; background: #fff; opacity: 0.05;}
+
+        @keyframes float {
+            0%, 100% { transform: translateY(0) scale(1); }
+            50% { transform: translateY(-25px) scale(1.05); }
+        }
+
+        /* =======================================
+           TARJETA CENTRAL
+           ======================================= */
+        .card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(25px);
+            -webkit-backdrop-filter: blur(25px);
+            padding: 45px 30px 40px 30px; 
+            border-radius: 40px;
+            width: 100%;
+            max-width: 480px;
+            text-align: center;
+            box-shadow: 0 25px 60px rgba(0,0,0,0.4);
+            border: 1px solid rgba(255,255,255,0.6);
+            position: relative;
+            z-index: 10;
+            margin-bottom: 40px; /* Espacio extra para separar del footer */
+        }
+
+        /* Corazón Latiendo */
+        .heart-icon {
+            font-size: 3.5rem;
+            color: var(--cis-orange);
+            margin-bottom: 5px;
+            display: inline-block;
+            animation: heartbeat 1.5s infinite;
+            filter: drop-shadow(0 0 10px rgba(234, 148, 20, 0.6));
+        }
+
+        @keyframes heartbeat {
+            0% { transform: scale(1); }
+            15% { transform: scale(1.15); }
+            30% { transform: scale(1); }
+            45% { transform: scale(1.15); }
+            100% { transform: scale(1); }
+        }
+
+        h1 {
+            font-family: 'Formata-Bold', sans-serif;
+            font-size: 2.5rem;
+            color: var(--ieee-blue);
+            margin: 0;
+            line-height: 1.1;
+        }
+
+        .subtitle {
+            color: #555;
+            margin-top: 10px;
+            margin-bottom: 35px;
+            font-size: 1rem;
+        }
+
+        /* =======================================
+           CUENTA REGRESIVA (MODIFICADA: Cuadrados)
+           ======================================= */
+        .countdown {
+            display: flex;
+            justify-content: center;
+            gap: 15px; /* Un poco más de espacio entre cuadros */
+            margin-bottom: 35px;
+        }
+
+        /* CAMBIO AQUÍ: De círculo a cuadrado redondeado */
+        .time-box {
+            background: linear-gradient(145deg, var(--ieee-blue), #004e7c);
+            width: 70px; 
+            height: 70px;
+            border-radius: 16px; /* Bordes redondeados tipo iOS App */
+            display: flex; 
+            flex-direction: column;
+            align-items: center; 
+            justify-content: center;
+            color: white;
+            box-shadow: 0 8px 15px rgba(0, 98, 155, 0.25);
+            transition: transform 0.2s;
+        }
+        
+        .time-box:hover {
+            transform: translateY(-2px);
+        }
+
+        .box-num { 
+            font-family: 'Formata-Bold', sans-serif; 
+            font-size: 1.5rem; 
+            line-height: 1; 
+        }
+        
+        .box-label { 
+            font-size: 0.55rem; 
+            text-transform: uppercase; 
+            opacity: 0.8; 
+            margin-top: 4px; 
+        }
+
+        /* =======================================
+           CONTADOR LIVE
+           ======================================= */
+        .live-counter-box { margin-bottom: 35px; }
+        .live-indicator { display: inline-flex; align-items: center; gap: 6px; font-size: 0.8rem; color: #d63031; font-weight: 700; letter-spacing: 1px; margin-bottom: 5px; text-transform: uppercase; }
+        .blink-dot { width: 8px; height: 8px; background-color: #d63031; border-radius: 50%; animation: blink 1s infinite; }
+        @keyframes blink { 50% { opacity: 0; } }
+        .big-number { font-family: 'Formata-Bold', sans-serif; font-size: 3.5rem; color: var(--ieee-blue); line-height: 1; }
+        .counter-label { color: #666; font-size: 0.95rem; margin-top: 5px; }
+
+        /* =======================================
+           BOTÓN
+           ======================================= */
+        .btn-match {
+            background: linear-gradient(90deg, var(--cis-orange), #ff6b6b);
+            color: white;
+            font-family: 'Formata-Bold', sans-serif;
+            padding: 16px 50px;
+            border-radius: 50px;
+            text-decoration: none;
+            font-size: 1.2rem;
+            display: inline-block;
+            box-shadow: 0 10px 25px rgba(234, 148, 20, 0.35);
+            transition: transform 0.2s, box-shadow 0.2s;
+        }
+        .btn-match:hover { transform: translateY(-3px); box-shadow: 0 15px 35px rgba(234, 148, 20, 0.5); }
+
+        /* =======================================
+           FOOTER (Fuera de la tarjeta)
+           ======================================= */
+        .main-footer {
+            text-align: center;
+            z-index: 10;
+            position: relative;
+        }
+
+        .footer-logos {
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            gap: 25px; /* Más espacio entre logos */
+            margin-bottom: 15px;
+        }
+
+        .footer-separator {
+            width: 1px; height: 35px;
+            background: rgba(255,255,255,0.4);
+        }
+        
+        .footer-text {
+            font-size: 0.75rem;
+            color: rgba(255, 255, 255, 0.6);
+            letter-spacing: 0.5px;
+        }
+
+    </style>
+</head>
+<body>
+
+    <div class="bubble b1"></div>
+    <div class="bubble b2"></div>
+    <div class="bubble b3"></div>
+
+    <div class="card">
+        <div class="heart-icon">❤</div>
+        <h1>Love Algorithm</h1>
+        <p class="subtitle">Encuentra tu match ideal en Uninorte.</p>
+
+        <div class="countdown">
+            <div class="time-box">
+                <span class="box-num" id="d">00</span><span class="box-label">Días</span>
+            </div>
+            <div class="time-box">
+                <span class="box-num" id="h">00</span><span class="box-label">Hrs</span>
+            </div>
+            <div class="time-box">
+                <span class="box-num" id="m">00</span><span class="box-label">Min</span>
+            </div>
+            <div class="time-box">
+                <span class="box-num" id="s">00</span><span class="box-label">Seg</span>
+            </div>
+        </div>
+
+        <div class="live-counter-box">
+            <div class="live-indicator"><span class="blink-dot"></span> LIVE DATA</div>
+            <div class="big-number" id="userCount">0</div>
+            <div class="counter-label">Estudiantes buscando conexión</div>
+        </div>
+
+        <a href="#" class="btn-match">REGISTRARME</a>
+    </div>
+
+
+    <footer class="main-footer">
+        <div class="footer-logos">
+            
+            <img src="cropped-LOGOS-4.png" 
+                 alt="Logo Uninorte" 
+                 style="height: 50px; width: auto; object-fit: contain;">
+
+            <div class="footer-separator"></div>
+
+            <img src="IEEE_CIS_logo_White_RGB_300ppi.png" 
+                 alt="Logo CIS" 
+                 style="height: 55px; width: auto; object-fit: contain;">
+                 
+        </div>
+        <div class="footer-text">Powered by IEEE CIS Uninorte — Barranquilla</div>
+    </footer>
+
+    <script>
+        // Lógica de fecha (San Valentín o la fecha que elijas)
+        const targetDate = new Date("Feb 28, 2026 12:00:00").getTime();
+        setInterval(() => {
+            const now = new Date().getTime();
+            const diff = targetDate - now;
+            if (diff > 0) {
+                document.getElementById('d').innerText = Math.floor(diff / (1000 * 60 * 60 * 24));
+                document.getElementById('h').innerText = Math.floor((diff % (1000 * 60 * 60 * 24)) / (1000 * 60 * 60));
+                document.getElementById('m').innerText = Math.floor((diff % (1000 * 60 * 60)) / (1000 * 60));
+                document.getElementById('s').innerText = Math.floor((diff % (1000 * 60)) / 1000);
+            }
+        }, 1000);
+
+        function animateCounter(target) {
+            let current = 0;
+            const element = document.getElementById('userCount');
+            const timer = setInterval(() => {
+                const increment = Math.ceil((target - current) / 20);
+                current += increment;
+                element.innerText = current;
+                if(current >= target) { element.innerText = target; clearInterval(timer); }
+            }, 30);
+        }
+        setTimeout(() => animateCounter(128), 500);
+    </script>
+</body>
+</html>
